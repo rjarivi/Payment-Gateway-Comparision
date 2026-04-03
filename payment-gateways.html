@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayKit — Payment Gateway Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #242430;
+    --border2: #2e2e3d;
+    --text: #f0f0f8;
+    --muted: #72728a;
+    --muted2: #52526a;
+    --accent: #7c6fff;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --orange: #fb923c;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px 60px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse at center, rgba(124,111,255,0.18) 0%, rgba(124,111,255,0.05) 45%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    top: 60%;
+    left: 20%;
+    width: 400px;
+    height: 300px;
+    background: radial-gradient(ellipse at center, rgba(244,114,182,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(124,111,255,0.12);
+    border: 1px solid rgba(124,111,255,0.25);
+    color: var(--accent2);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 8vw, 88px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--pink) 60%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 300;
+    margin-top: 20px;
+    line-height: 1.7;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 28px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .hero-meta-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .hero-meta-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted2);
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted2), transparent);
+    animation: scrollBob 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollBob {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.6); opacity: 0.4; }
+  }
+
+  /* ── SECTION ── */
+  section {
+    position: relative;
+    padding: 80px 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+
+  /* ── CATEGORY TABS ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover, .tab.active {
+    background: rgba(124,111,255,0.12);
+    border-color: rgba(124,111,255,0.4);
+    color: var(--accent2);
+  }
+
+  /* ── GATEWAY CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--surface);
+    padding: 28px;
+    transition: background 0.2s;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card.visible {
+    display: flex;
+  }
+
+  .card:hover {
+    background: var(--surface2);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .card-logo {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .card-logo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+
+  .card-logo svg {
+    width: 85%;
+    height: auto;
+    z-index: 2;
+  }
+
+  .card-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+
+  .type-mor { color: var(--green); border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.07); }
+  .type-processor { color: var(--blue); border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.07); }
+  .type-mobile { color: var(--orange); border-color: rgba(251,146,60,0.3); background: rgba(251,146,60,0.07); }
+  .type-creator { color: var(--pink); border-color: rgba(244,114,182,0.3); background: rgba(244,114,182,0.07); }
+  .type-paywall { color: var(--yellow); border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.07); }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .card-tagline {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .card-fee {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .card-fee-label {
+    font-size: 11px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .tag.on { color: var(--green); background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.2); }
+  .tag.off { color: var(--muted2); background: transparent; }
+
+  .card-best {
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    font-style: italic;
+  }
+
+  .card-best strong { color: var(--accent2); font-style: normal; font-weight: 500; }
+
+  /* ── COMPARISON TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 16px 18px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  thead th:first-child {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 700;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 14px 18px;
+    font-size: 13px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  td .dot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  td .mini-logo {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  td .mini-logo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+
+  td .mini-logo svg {
+    width: 85%;
+    height: auto;
+    z-index: 2;
+  }
+
+  .fee-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .check { color: var(--green); font-size: 14px; }
+  .cross { color: var(--muted2); font-size: 14px; }
+  .partial { color: var(--yellow); font-size: 13px; }
+
+  .region-pill {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+
+  /* ── GUIDE CARDS ── */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .guide-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .guide-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .guide-icon {
+    font-size: 24px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .guide-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .guide-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .guide-list {
+    list-style: none;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .guide-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .guide-list li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* ── FOOTNOTE ── */
+  .footnote {
+    text-align: center;
+    padding: 48px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted2);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 0 32px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(9,9,15,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(36,36,48,0.6);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .nav-logo span {
+    color: var(--accent2);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    section { padding: 60px 16px; }
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* highlighted row */
+  tr.highlight-row td { background: rgba(124,111,255,0.05); }
+  tr.highlight-row td:first-child { border-left: 2px solid var(--accent); }
+
+  .card-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Pay<span>Kit</span></div>
+  <ul class="nav-links">
+    <li><a href="#gateways">Gateways</a></li>
+    <li><a href="#compare">Compare</a></li>
+    <li><a href="#guide">Pick Guide</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="badge"><span class="badge-dot"></span> Updated April 2026</div>
+  <h1>Every <span>payment gateway</span><br>that matters</h1>
+  <p class="hero-sub">Deep comparison of Stripe, Paddle, Polar, DodoPayments, Lemon Squeezy, Whop, RevenueCat, Superwall, Creem and more — fees, features, and when to use each.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-num">12</span>
+      <span class="hero-meta-label">Platforms</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-num">18</span>
+      <span class="hero-meta-label">Features tracked</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-num">150+</span>
+      <span class="hero-meta-label">Countries covered</span>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</div>
+
+<!-- ────────────────────────────────────────── -->
+<!-- GATEWAY CARDS -->
+<!-- ────────────────────────────────────────── -->
+<section id="gateways">
+  <div class="section-label">// platforms</div>
+  <div class="section-title">All gateways at a glance</div>
+  <p class="section-sub">Filtered by category. Each card shows type, fee, and key capabilities.</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="filterCards('all', this)">All (12)</button>
+    <button class="tab" onclick="filterCards('processor', this)">Processors</button>
+    <button class="tab" onclick="filterCards('mor', this)">Merchant of Record</button>
+    <button class="tab" onclick="filterCards('mobile', this)">Mobile / IAP</button>
+    <button class="tab" onclick="filterCards('creator', this)">Creator Platforms</button>
+    <button class="tab" onclick="filterCards('paywall', this)">Paywall Tools</button>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid">
+
+    <!-- STRIPE -->
+    <div class="card visible" data-cat="processor">
+      <div class="card-top">
+        <div class="card-logo">S<img src="https://cdn.brandfetch.io/idxAg10C0L/w/480/h/480/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761194563315" alt="Stripe" onerror="this.style.display='none'"></div>
+        <span class="card-type type-processor">Processor</span>
+      </div>
+      <div class="card-name">Stripe</div>
+      <div class="card-tagline">The developer gold standard. Unmatched API, global reach, massive ecosystem. You handle tax & compliance yourself.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">2.9% + $0.30</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">API-first</span>
+        <span class="tag on">Webhooks</span>
+        <span class="tag on">Subscriptions</span>
+        <span class="tag on">Connect</span>
+        <span class="tag off">No MoR</span>
+        <span class="tag off">Tax extra</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Developers building custom payment flows, marketplaces, or high-volume SaaS with in-house tax handling.</div>
+    </div>
+
+    <!-- PADDLE -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">P<img src="https://cdn.brandfetch.io/id3lNTwtxc/w/200/h/200/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761298985280" alt="Paddle" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">Paddle</div>
+      <div class="card-tagline">Enterprise MoR veteran. Handles VAT/GST globally, invoicing, chargebacks. Pricing has held steady for years.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">5% + $0.50</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Full MoR</span>
+        <span class="tag on">Tax included</span>
+        <span class="tag on">Subscriptions</span>
+        <span class="tag on">Analytics</span>
+        <span class="tag on">150+ countries</span>
+        <span class="tag off">Rigid checkout</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Established SaaS scaling globally who want all compliance offloaded and can absorb the 5% rate.</div>
+    </div>
+
+    <!-- LEMON SQUEEZY -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">L<img src="https://cdn.brandfetch.io/id7_CYvwMY/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1775110080325" alt="Lemon Squeezy" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">Lemon Squeezy</div>
+      <div class="card-tagline">Creator-friendly MoR with beautiful checkout. Acquired by Stripe in 2024. Some users migrating as future is uncertain.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">5% + $0.50</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">MoR</span>
+        <span class="tag on">Affiliates</span>
+        <span class="tag on">Beautiful UI</span>
+        <span class="tag on">Digital delivery</span>
+        <span class="tag off">Stripe-owned</span>
+        <span class="tag off">Maturing</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Solo founders, indie hackers who value design and fast setup over lowest fees.</div>
+    </div>
+
+    <!-- DODO PAYMENTS -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">D<img src="https://cdn.brandfetch.io/idFUwMRl4j/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1760303223887" alt="DodoPayments" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">DodoPayments</div>
+      <div class="card-tagline">Modern MoR built for SaaS, indie devs, and AI products. Competitive 4% rate with full global tax compliance and crypto payouts.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">4% + $0.40</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Full MoR</span>
+        <span class="tag on">Tax included</span>
+        <span class="tag on">150+ countries</span>
+        <span class="tag on">USDC payouts</span>
+        <span class="tag on">License keys</span>
+        <span class="tag on">UPI / SEPA</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Indie hackers, micro-SaaS, AI products wanting a full MoR at a lower rate than Paddle/LemonSqueezy.</div>
+    </div>
+
+    <!-- POLAR -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">
+          <svg viewBox="0 0 1020 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M397.382 244.212V53.4181H473.428C483.421 53.4181 492.508 55.962 500.684 61.0499C508.861 65.956 515.311 72.77 520.036 81.492C524.942 90.214 527.395 99.9354 527.395 110.656C527.395 121.74 524.942 131.735 520.036 140.638C515.311 149.542 508.861 156.629 500.684 161.898C492.508 167.167 483.421 169.802 473.428 169.802H421.096V244.212H397.382ZM421.096 146.634H473.972C479.424 146.634 484.33 145.09 488.692 142.001C493.052 138.73 496.505 134.369 499.049 128.918C501.593 123.467 502.865 117.379 502.865 110.656C502.865 104.115 501.593 98.3 499.049 93.2122C496.505 88.1244 493.052 84.0359 488.692 80.9468C484.33 77.8578 479.424 76.3133 473.972 76.3133H421.096V146.634Z" fill="currentColor"/>
+            <path d="M615.217 246.937C601.226 246.937 588.688 243.757 577.604 237.397C566.701 230.856 558.071 222.043 551.711 210.959C545.351 199.693 542.171 186.883 542.171 172.528C542.171 158.173 545.351 145.453 551.711 134.369C558.071 123.284 566.701 114.563 577.604 108.203C588.688 101.843 601.226 98.6634 615.217 98.6634C629.209 98.6634 641.656 101.843 652.559 108.203C663.643 114.563 672.274 123.284 678.452 134.369C684.811 145.453 687.991 158.173 687.991 172.528C687.991 186.883 684.811 199.693 678.452 210.959C672.274 222.043 663.643 230.856 652.559 237.397C641.656 243.757 629.209 246.937 615.217 246.937ZM615.217 225.677C624.848 225.677 633.389 223.406 640.838 218.863C648.288 214.139 654.103 207.779 658.283 199.784C662.644 191.789 664.733 182.704 664.552 172.528C664.733 162.352 662.644 153.358 658.283 145.544C654.103 137.549 648.288 131.28 640.838 126.737C633.389 122.195 624.848 119.923 615.217 119.923C605.587 119.923 596.956 122.195 589.324 126.737C581.874 131.28 576.059 137.549 571.88 145.544C567.701 153.539 565.612 162.534 565.612 172.528C565.612 182.704 567.701 191.789 571.88 199.784C576.059 207.779 581.874 214.139 589.324 218.863C596.956 223.406 605.587 225.677 615.217 225.677Z" fill="currentColor"/>
+            <path d="M712.897 244.212V42.5156H735.792V244.212H712.897Z" fill="currentColor"/>
+            <path d="M826.119 246.937C813.945 246.937 802.86 243.757 792.866 237.397C783.054 230.856 775.241 221.952 769.426 210.686C763.612 199.421 760.704 186.701 760.704 172.528C760.704 158.173 763.702 145.453 769.698 134.369C775.695 123.284 783.69 114.563 793.684 108.203C803.86 101.843 815.217 98.6634 827.754 98.6634C835.204 98.6634 842.019 99.7537 848.196 101.934C854.556 104.115 860.189 107.204 865.096 111.201C870.001 115.017 874.09 119.56 877.361 124.829C880.631 129.917 882.811 135.368 883.902 141.184L877.906 138.457L878.178 101.662H901.073V244.212H878.178V209.597L883.902 206.598C882.63 211.867 880.177 216.955 876.542 221.862C873.09 226.768 868.729 231.128 863.46 234.944C858.372 238.579 852.648 241.486 846.288 243.666C839.928 245.846 833.206 246.937 826.119 246.937ZM831.57 225.404C840.838 225.404 849.014 223.134 856.1 218.591C863.188 214.048 868.821 207.87 873 200.057C877.179 192.061 879.269 182.885 879.269 172.528C879.269 162.352 877.179 153.358 873 145.544C869.002 137.731 863.369 131.552 856.1 127.01C849.014 122.467 840.838 120.196 831.57 120.196C822.303 120.196 814.126 122.467 807.04 127.01C799.953 131.552 794.32 137.731 790.14 145.544C786.143 153.358 784.145 162.352 784.145 172.528C784.145 182.704 786.143 191.789 790.14 199.784C794.32 207.779 799.953 214.048 807.04 218.591C814.126 223.134 822.303 225.404 831.57 225.404Z" fill="currentColor"/>
+            <path d="M930.49 244.212V101.662H953.386L953.931 141.728L951.478 134.914C953.476 128.191 956.747 122.104 961.29 116.652C965.832 111.201 971.193 106.84 977.371 103.569C983.73 100.299 990.454 98.6634 997.54 98.6634C1000.63 98.6634 1003.54 98.936 1006.26 99.4811C1009.17 99.8446 1011.53 100.39 1013.35 101.116L1007.08 126.464C1004.72 125.375 1002.27 124.556 999.721 124.012C997.177 123.467 994.814 123.194 992.634 123.194C986.82 123.194 981.46 124.284 976.553 126.464C971.829 128.645 967.74 131.644 964.288 135.46C961.017 139.093 958.383 143.364 956.383 148.27C954.567 153.176 953.658 158.446 953.658 164.078V244.212H930.49Z" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M64.8636 269.177C130.906 313.882 220.684 296.585 265.388 230.543C310.094 164.501 292.798 74.723 226.756 30.0179C160.714 -14.6872 70.935 2.60972 26.2299 68.6516C-18.4753 134.693 -1.17834 224.472 64.8636 269.177ZM84.0172 270.357C144.43 301.264 221.064 272.251 255.187 205.557C289.309 138.861 267.997 59.7378 207.584 28.8301C147.173 -2.0774 70.5375 26.9345 36.4152 93.63C2.29299 160.325 23.6051 239.448 84.0172 270.357Z" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M101.233 286.13C155.766 303.879 219.918 256.991 244.522 181.401C269.124 105.812 244.86 30.146 190.327 12.3967C135.794 -5.35246 71.6428 41.5362 47.04 117.126C22.4374 192.715 46.7007 268.381 101.233 286.13ZM117.915 280.385C164.066 290.229 213.97 239.649 229.378 167.414C244.784 95.1779 219.862 28.6392 173.71 18.7955C127.559 8.95174 77.6556 59.5307 62.2482 131.767C46.841 204.002 71.7639 270.541 117.915 280.385Z" fill="currentColor"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M130.567 292.297C167.056 296.192 203.471 235.332 211.903 156.36C220.336 77.3886 197.592 10.2109 161.104 6.3148C124.616 2.41866 88.2006 63.2795 79.7681 142.251C71.3357 221.222 94.0792 288.401 130.567 292.297ZM147.642 268.26C174.048 267.843 194.616 214.386 193.58 148.861C192.546 83.3351 170.299 30.5544 143.893 30.9716C117.486 31.3889 96.9186 84.8459 97.9538 150.372C98.9891 215.897 121.235 268.677 147.642 268.26Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">Polar</div>
+      <div class="card-tagline">Open-source, developer-first MoR. Metered/usage-based billing, webhooks, and a clean API. Runs on Stripe under the hood.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">4% + $0.40</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Open-source</span>
+        <span class="tag on">MoR</span>
+        <span class="tag on">Usage billing</span>
+        <span class="tag on">License keys</span>
+        <span class="tag on">Webhooks</span>
+        <span class="tag off">Stripe dependent</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Technical founders who want open-source transparency, usage-based billing, and MoR tax handling.</div>
+    </div>
+
+    <!-- CREEM -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">Cr<img src="https://cdn.brandfetch.io/id6Pv2x4_C/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1771420225688" alt="Creem" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">Creem</div>
+      <div class="card-tagline">New entrant with strong design ethos, EU-friendly payouts, and a lower MoR fee. Supports UPI, iDEAL, Bancontact, Klarna.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">3.9% + $0.40</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">MoR</span>
+        <span class="tag on">Tax included</span>
+        <span class="tag on">Modern UI</span>
+        <span class="tag on">EU-friendly</span>
+        <span class="tag on">Wallets</span>
+        <span class="tag off">Newer platform</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> EU-based SaaS founders or anyone wanting a design-forward MoR at a competitive rate.</div>
+    </div>
+
+    <!-- WHOP -->
+    <div class="card visible" data-cat="creator">
+      <div class="card-top">
+        <div class="card-logo">W<img src="https://cdn.brandfetch.io/idO6b1UjFv/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1743333797532" alt="Whop" onerror="this.style.display='none'"></div>
+        <span class="card-type type-creator">Creator Platform</span>
+      </div>
+      <div class="card-name">Whop</div>
+      <div class="card-tagline">All-in-one creator marketplace. Sell courses, communities, SaaS, memberships, Discord access. 14M users, $100M+ processed/mo.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">2.7% + $0.30</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Marketplace</span>
+        <span class="tag on">Community</span>
+        <span class="tag on">Affiliates</span>
+        <span class="tag on">No monthly fee</span>
+        <span class="tag off">+3% automations</span>
+        <span class="tag off">No VAT auto</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Creators, community builders, Discord-native products who want a no-monthly-fee storefront with built-in discovery.</div>
+    </div>
+
+    <!-- REVENUE CAT -->
+    <div class="card visible" data-cat="mobile">
+      <div class="card-top">
+        <div class="card-logo">RC<img src="https://cdn.brandfetch.io/idA5kSUeiW/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1770819167794" alt="RevenueCat" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mobile">Mobile / IAP</span>
+      </div>
+      <div class="card-name">RevenueCat</div>
+      <div class="card-tagline">The standard for mobile in-app subscription management. iOS + Android + Web. Revenue analytics, entitlements, cross-platform unified.</div>
+      <div>
+        <div class="card-fee-label">Pricing</div>
+        <div class="card-fee">Free → $0/mo</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">iOS + Android</span>
+        <span class="tag on">Entitlements</span>
+        <span class="tag on">Analytics</span>
+        <span class="tag on">Webhooks</span>
+        <span class="tag on">A/B testing</span>
+        <span class="tag off">No paywall builder</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Any mobile app needing robust subscription management, cross-platform receipt validation, and churn analytics.</div>
+    </div>
+
+    <!-- SUPERWALL -->
+    <div class="card visible" data-cat="paywall">
+      <div class="card-top">
+        <div class="card-logo">SW<img src="https://cdn.brandfetch.io/iddkNgvQim/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1749734861108" alt="Superwall" onerror="this.style.display='none'"></div>
+        <span class="card-type type-paywall">Paywall Tool</span>
+      </div>
+      <div class="card-name">Superwall</div>
+      <div class="card-tagline">Remote paywall management SDK. A/B test paywalls, 200+ templates, no app update needed. Pairs with RevenueCat for full stack.</div>
+      <div>
+        <div class="card-fee-label">Pricing</div>
+        <div class="card-fee">Free &lt;$10k/mo</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">200+ templates</span>
+        <span class="tag on">A/B testing</span>
+        <span class="tag on">Remote update</span>
+        <span class="tag on">No-code editor</span>
+        <span class="tag off">Paywall only</span>
+        <span class="tag off">Needs RC for IAP</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Mobile app teams focused on optimising paywall conversion without shipping new app versions.</div>
+    </div>
+
+    <!-- PAYPAL / BRAINTREE -->
+    <div class="card visible" data-cat="processor">
+      <div class="card-top">
+        <div class="card-logo">PP<img src="https://cdn.brandfetch.io/idaZqeUQrf/w/400/h/400/theme/dark/icon.png?c=1bxid64Mup7aczewSAYMX&t=1667692834726" alt="PayPal" onerror="this.style.display='none'"></div>
+        <span class="card-type type-processor">Processor</span>
+      </div>
+      <div class="card-name">PayPal / Braintree</div>
+      <div class="card-tagline">Ubiquitous consumer trust. Venmo integration. Braintree offers a developer API. Strong for B2C where PayPal is a conversion driver.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">3.49% + $0.49</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Consumer trust</span>
+        <span class="tag on">Venmo</span>
+        <span class="tag on">Global</span>
+        <span class="tag on">Braintree API</span>
+        <span class="tag off">No MoR</span>
+        <span class="tag off">High intl. fees</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> B2C apps and marketplaces where the PayPal button significantly lifts conversion in key markets.</div>
+    </div>
+
+    <!-- GUMROAD -->
+    <div class="card visible" data-cat="creator">
+      <div class="card-top">
+        <div class="card-logo">G<img src="https://cdn.brandfetch.io/idMw8qr5lW/w/400/h/400/theme/dark/icon.png?c=1bxid64Mup7aczewSAYMX&t=1667593186460" alt="Gumroad" onerror="this.style.display='none'"></div>
+        <span class="card-type type-creator">Creator Platform</span>
+      </div>
+      <div class="card-name">Gumroad</div>
+      <div class="card-tagline">Simple storefront for digital creators. Ebooks, music, templates, software. No monthly fee. Highest per-sale fee in the space.</div>
+      <div>
+        <div class="card-fee-label">Base fee</div>
+        <div class="card-fee">10% + $0.50</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Zero setup</span>
+        <span class="tag on">Affiliates</span>
+        <span class="tag on">Digital delivery</span>
+        <span class="tag on">Tax handling</span>
+        <span class="tag off">Highest fees</span>
+        <span class="tag off">Limited features</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> First-time sellers testing digital products quickly. Move to Whop or DodoPayments once earning consistently.</div>
+    </div>
+
+    <!-- FASTSPRING -->
+    <div class="card visible" data-cat="mor">
+      <div class="card-top">
+        <div class="card-logo">FS<img src="https://cdn.brandfetch.io/idmzhs9hrA/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1768734059693" alt="FastSpring" onerror="this.style.display='none'"></div>
+        <span class="card-type type-mor">Merchant of Record</span>
+      </div>
+      <div class="card-name">FastSpring</div>
+      <div class="card-tagline">Veteran MoR for desktop software and enterprise SaaS. Strong license key management, B2B invoicing, volume pricing. Custom-quoted.</div>
+      <div>
+        <div class="card-fee-label">Pricing</div>
+        <div class="card-fee">Custom (≈8.9%)</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag on">Full MoR</span>
+        <span class="tag on">License keys</span>
+        <span class="tag on">B2B invoicing</span>
+        <span class="tag on">Affiliate tools</span>
+        <span class="tag off">Legacy UI</span>
+        <span class="tag off">No flat rate</span>
+      </div>
+      <div class="card-best"><strong>Best for:</strong> Desktop software companies, games studios, and enterprise SaaS needing advanced license management.</div>
+    </div>
+
+  </div><!-- /cards-grid -->
+</section>
+
+<div class="divider"></div>
+
+<!-- ────────────────────────────────────────── -->
+<!-- COMPARISON TABLE -->
+<!-- ────────────────────────────────────────── -->
+<section id="compare">
+  <div class="section-label">// deep compare</div>
+  <div class="section-title">Feature-by-feature matrix</div>
+  <p class="section-sub">All core capabilities across 12 platforms. Scroll horizontally on mobile.</p>
+
+  <div class="legend">
+    <div class="legend-item"><span class="check">✓</span> Supported</div>
+    <div class="legend-item"><span class="cross">–</span> Not supported</div>
+    <div class="legend-item"><span class="partial">◐</span> Partial / extra cost</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Type</th>
+          <th>Base Fee</th>
+          <th>Merchant of Record</th>
+          <th>Tax Auto</th>
+          <th>Subscriptions</th>
+          <th>Usage Billing</th>
+          <th>Free Trial</th>
+          <th>Open Source</th>
+          <th>Affiliate Tools</th>
+          <th>iOS / Android</th>
+          <th>Paywall A/B</th>
+          <th>Marketplace</th>
+          <th>API Quality</th>
+          <th>Countries</th>
+          <th>Best Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="highlight-row">
+          <td><div class="dot-logo"><div class="mini-logo">S<img src="https://cdn.brandfetch.io/idxAg10C0L/w/480/h/480/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761194563315" alt="Stripe" onerror="this.style.display='none'"></div>Stripe</div></td>
+          <td><span class="region-pill">Processor</span></td>
+          <td class="fee-cell">2.9% + $0.30</td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐ Extra</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓ Connect</span></td>
+          <td>⭐⭐⭐⭐⭐</td>
+          <td><span class="region-pill">46+</span></td>
+          <td>Custom flows</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">P<img src="https://cdn.brandfetch.io/id3lNTwtxc/w/200/h/200/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1761298985280" alt="Paddle" onerror="this.style.display='none'"></div>Paddle</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">5% + $0.50</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐⭐⭐</td>
+          <td><span class="region-pill">150+</span></td>
+          <td>Global SaaS</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">L<img src="https://cdn.brandfetch.io/id7_CYvwMY/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1775110080325" alt="Lemon Squeezy" onerror="this.style.display='none'"></div>Lemon Squeezy</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">5% + $0.50</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐⭐⭐</td>
+          <td><span class="region-pill">100+</span></td>
+          <td>Indie / creators</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">D<img src="https://cdn.brandfetch.io/idFUwMRl4j/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1760303223887" alt="DodoPayments" onerror="this.style.display='none'"></div>DodoPayments</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">4% + $0.40</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐⭐⭐⭐</td>
+          <td><span class="region-pill">150+</span></td>
+          <td>SaaS / AI apps</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">
+            <svg viewBox="0 0 1020 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M397.382 244.212V53.4181H473.428C483.421 53.4181 492.508 55.962 500.684 61.0499C508.861 65.956 515.311 72.77 520.036 81.492C524.942 90.214 527.395 99.9354 527.395 110.656C527.395 121.74 524.942 131.735 520.036 140.638C515.311 149.542 508.861 156.629 500.684 161.898C492.508 167.167 483.421 169.802 473.428 169.802H421.096V244.212H397.382ZM421.096 146.634H473.972C479.424 146.634 484.33 145.09 488.692 142.001C493.052 138.73 496.505 134.369 499.049 128.918C501.593 123.467 502.865 117.379 502.865 110.656C502.865 104.115 501.593 98.3 499.049 93.2122C496.505 88.1244 493.052 84.0359 488.692 80.9468C484.33 77.8578 479.424 76.3133 473.972 76.3133H421.096V146.634Z" fill="currentColor"/>
+              <path d="M615.217 246.937C601.226 246.937 588.688 243.757 577.604 237.397C566.701 230.856 558.071 222.043 551.711 210.959C545.351 199.693 542.171 186.883 542.171 172.528C542.171 158.173 545.351 145.453 551.711 134.369C558.071 123.284 566.701 114.563 577.604 108.203C588.688 101.843 601.226 98.6634 615.217 98.6634C629.209 98.6634 641.656 101.843 652.559 108.203C663.643 114.563 672.274 123.284 678.452 134.369C684.811 145.453 687.991 158.173 687.991 172.528C687.991 186.883 684.811 199.693 678.452 210.959C672.274 222.043 663.643 230.856 652.559 237.397C641.656 243.757 629.209 246.937 615.217 246.937ZM615.217 225.677C624.848 225.677 633.389 223.406 640.838 218.863C648.288 214.139 654.103 207.779 658.283 199.784C662.644 191.789 664.733 182.704 664.552 172.528C664.733 162.352 662.644 153.358 658.283 145.544C654.103 137.549 648.288 131.28 640.838 126.737C633.389 122.195 624.848 119.923 615.217 119.923C605.587 119.923 596.956 122.195 589.324 126.737C581.874 131.28 576.059 137.549 571.88 145.544C567.701 153.539 565.612 162.534 565.612 172.528C565.612 182.704 567.701 191.789 571.88 199.784C576.059 207.779 581.874 214.139 589.324 218.863C596.956 223.406 605.587 225.677 615.217 225.677Z" fill="currentColor"/>
+              <path d="M712.897 244.212V42.5156H735.792V244.212H712.897Z" fill="currentColor"/>
+              <path d="M826.119 246.937C813.945 246.937 802.86 243.757 792.866 237.397C783.054 230.856 775.241 221.952 769.426 210.686C763.612 199.421 760.704 186.701 760.704 172.528C760.704 158.173 763.702 145.453 769.698 134.369C775.695 123.284 783.69 114.563 793.684 108.203C803.86 101.843 815.217 98.6634 827.754 98.6634C835.204 98.6634 842.019 99.7537 848.196 101.934C854.556 104.115 860.189 107.204 865.096 111.201C870.001 115.017 874.09 119.56 877.361 124.829C880.631 129.917 882.811 135.368 883.902 141.184L877.906 138.457L878.178 101.662H901.073V244.212H878.178V209.597L883.902 206.598C882.63 211.867 880.177 216.955 876.542 221.862C873.09 226.768 868.729 231.128 863.46 234.944C858.372 238.579 852.648 241.486 846.288 243.666C839.928 245.846 833.206 246.937 826.119 246.937ZM831.57 225.404C840.838 225.404 849.014 223.134 856.1 218.591C863.188 214.048 868.821 207.87 873 200.057C877.179 192.061 879.269 182.885 879.269 172.528C879.269 162.352 877.179 153.358 873 145.544C869.002 137.731 863.369 131.552 856.1 127.01C849.014 122.467 840.838 120.196 831.57 120.196C822.303 120.196 814.126 122.467 807.04 127.01C799.953 131.552 794.32 137.731 790.14 145.544C786.143 153.358 784.145 162.352 784.145 172.528C784.145 182.704 786.143 191.789 790.14 199.784C794.32 207.779 799.953 214.048 807.04 218.591C814.126 223.134 822.303 225.404 831.57 225.404Z" fill="currentColor"/>
+              <path d="M930.49 244.212V101.662H953.386L953.931 141.728L951.478 134.914C953.476 128.191 956.747 122.104 961.29 116.652C965.832 111.201 971.193 106.84 977.371 103.569C983.73 100.299 990.454 98.6634 997.54 98.6634C1000.63 98.6634 1003.54 98.936 1006.26 99.4811C1009.17 99.8446 1011.53 100.39 1013.35 101.116L1007.08 126.464C1004.72 125.375 1002.27 124.556 999.721 124.012C997.177 123.467 994.814 123.194 992.634 123.194C986.82 123.194 981.46 124.284 976.553 126.464C971.829 128.645 967.74 131.644 964.288 135.46C961.017 139.093 958.383 143.364 956.383 148.27C954.567 153.176 953.658 158.446 953.658 164.078V244.212H930.49Z" fill="currentColor"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M64.8636 269.177C130.906 313.882 220.684 296.585 265.388 230.543C310.094 164.501 292.798 74.723 226.756 30.0179C160.714 -14.6872 70.935 2.60972 26.2299 68.6516C-18.4753 134.693 -1.17834 224.472 64.8636 269.177ZM84.0172 270.357C144.43 301.264 221.064 272.251 255.187 205.557C289.309 138.861 267.997 59.7378 207.584 28.8301C147.173 -2.0774 70.5375 26.9345 36.4152 93.63C2.29299 160.325 23.6051 239.448 84.0172 270.357Z" fill="currentColor"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M101.233 286.13C155.766 303.879 219.918 256.991 244.522 181.401C269.124 105.812 244.86 30.146 190.327 12.3967C135.794 -5.35246 71.6428 41.5362 47.04 117.126C22.4374 192.715 46.7007 268.381 101.233 286.13ZM117.915 280.385C164.066 290.229 213.97 239.649 229.378 167.414C244.784 95.1779 219.862 28.6392 173.71 18.7955C127.559 8.95174 77.6556 59.5307 62.2482 131.767C46.841 204.002 71.7639 270.541 117.915 280.385Z" fill="currentColor"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M130.567 292.297C167.056 296.192 203.471 235.332 211.903 156.36C220.336 77.3886 197.592 10.2109 161.104 6.3148C124.616 2.41866 88.2006 63.2795 79.7681 142.251C71.3357 221.222 94.0792 288.401 130.567 292.297ZM147.642 268.26C174.048 267.843 194.616 214.386 193.58 148.861C192.546 83.3351 170.299 30.5544 143.893 30.9716C117.486 31.3889 96.9186 84.8459 97.9538 150.372C98.9891 215.897 121.235 268.677 147.642 268.26Z" fill="currentColor"/>
+            </svg>
+          </div>Polar</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">4% + $0.40</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐⭐⭐⭐</td>
+          <td><span class="region-pill">~100+</span></td>
+          <td>Dev / OSS projects</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">Cr<img src="https://cdn.brandfetch.io/id6Pv2x4_C/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1771420225688" alt="Creem" onerror="this.style.display='none'"></div>Creem</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">3.9% + $0.40</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐⭐⭐</td>
+          <td><span class="region-pill">EU+</span></td>
+          <td>EU / design-focused</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">W<img src="https://cdn.brandfetch.io/idO6b1UjFv/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1743333797532" alt="Whop" onerror="this.style.display='none'"></div>Whop</div></td>
+          <td><span class="region-pill">Creator</span></td>
+          <td class="fee-cell">2.7% + $0.30 + 3%</td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">– Manual</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td>⭐⭐⭐</td>
+          <td><span class="region-pill">US focus</span></td>
+          <td>Communities / Discord</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">RC<img src="https://cdn.brandfetch.io/idA5kSUeiW/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1770819167794" alt="RevenueCat" onerror="this.style.display='none'"></div>RevenueCat</div></td>
+          <td><span class="region-pill">Mobile IAP</span></td>
+          <td class="fee-cell">Free / % of MTR</td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐⭐⭐⭐</td>
+          <td><span class="region-pill">iOS + Android</span></td>
+          <td>Mobile subscriptions</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">SW<img src="https://cdn.brandfetch.io/iddkNgvQim/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1749734861108" alt="Superwall" onerror="this.style.display='none'"></div>Superwall</div></td>
+          <td><span class="region-pill">Paywall</span></td>
+          <td class="fee-cell">Free &lt;$10k MTR</td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐⭐⭐</td>
+          <td><span class="region-pill">Mobile only</span></td>
+          <td>Paywall conversion</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">PP<img src="https://cdn.brandfetch.io/idaZqeUQrf/w/400/h/400/theme/dark/icon.png?c=1bxid64Mup7aczewSAYMX&t=1667692834726" alt="PayPal" onerror="this.style.display='none'"></div>PayPal/Braintree</div></td>
+          <td><span class="region-pill">Processor</span></td>
+          <td class="fee-cell">3.49% + $0.49</td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐⭐</td>
+          <td><span class="region-pill">Global</span></td>
+          <td>B2C, Venmo market</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">G<img src="https://cdn.brandfetch.io/idMw8qr5lW/w/400/h/400/theme/dark/icon.png?c=1bxid64Mup7aczewSAYMX&t=1667593186460" alt="Gumroad" onerror="this.style.display='none'"></div>Gumroad</div></td>
+          <td><span class="region-pill">Creator</span></td>
+          <td class="fee-cell">10% + $0.50</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td>⭐⭐</td>
+          <td><span class="region-pill">Global</span></td>
+          <td>MVP testing only</td>
+        </tr>
+        <tr>
+          <td><div class="dot-logo"><div class="mini-logo">FS<img src="https://cdn.brandfetch.io/idmzhs9hrA/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1768734059693" alt="FastSpring" onerror="this.style.display='none'"></div>FastSpring</div></td>
+          <td><span class="region-pill">MoR</span></td>
+          <td class="fee-cell">Custom ≈8.9%</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="partial">◐</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="cross">–</span></td>
+          <td><span class="partial">◐</span></td>
+          <td>⭐⭐⭐</td>
+          <td><span class="region-pill">200+</span></td>
+          <td>Desktop software</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PICK GUIDE -->
+<section id="guide">
+  <div class="section-label">// decision guide</div>
+  <div class="section-title">Pick the right gateway</div>
+  <p class="section-sub">Your situation maps to a platform. Six common scenarios with direct recommendations.</p>
+
+  <div class="guide-grid">
+    <div class="guide-card">
+      <span class="guide-icon">🚀</span>
+      <div class="guide-title">Launching today (MVP)</div>
+      <div class="guide-body">Zero setup friction. Sell your first product without a lawyer or tax accountant on speed-dial.</div>
+      <ul class="guide-list">
+        <li>Whop — free, instant, built-in discovery</li>
+        <li>Gumroad — simplest possible checkout</li>
+        <li>Lemon Squeezy — prettier, MoR included</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <span class="guide-icon">🌍</span>
+      <div class="guide-title">Going global (SaaS)</div>
+      <div class="guide-body">You need VAT, GST, and sales tax handled automatically across 100+ countries without a finance team.</div>
+      <ul class="guide-list">
+        <li>Paddle — proven at scale, 150+ countries</li>
+        <li>DodoPayments — 1% cheaper than Paddle</li>
+        <li>Polar — open-source + full MoR</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <span class="guide-icon">📱</span>
+      <div class="guide-title">Mobile app (iOS + Android)</div>
+      <div class="guide-body">In-app purchases go through the app stores. You need a layer that manages entitlements, analytics, and paywalls.</div>
+      <ul class="guide-list">
+        <li>RevenueCat — subscription management</li>
+        <li>Superwall — paywall A/B optimization</li>
+        <li>Use both together for full coverage</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <span class="guide-icon">🛠️</span>
+      <div class="guide-title">Developer building custom flows</div>
+      <div class="guide-body">You want raw API access, webhooks, Connect for marketplaces, and will wire together your own stack.</div>
+      <ul class="guide-list">
+        <li>Stripe — best API in class, full stop</li>
+        <li>Polar — if you want MoR + open source</li>
+        <li>Add Stripe Tax for compliance layer</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <span class="guide-icon">🎨</span>
+      <div class="guide-title">Creator / community builder</div>
+      <div class="guide-body">You're building a paid Discord, course, newsletter, or content membership and need community + billing in one place.</div>
+      <ul class="guide-list">
+        <li>Whop — community-native, 0 monthly fee</li>
+        <li>Lemon Squeezy — if design matters most</li>
+        <li>DodoPayments — lower fee for scale</li>
+      </ul>
+    </div>
+
+    <div class="guide-card">
+      <span class="guide-icon">🏢</span>
+      <div class="guide-title">Enterprise / desktop software</div>
+      <div class="guide-body">B2B invoicing, complex license key management, multi-seat, volume pricing, reseller channels.</div>
+      <ul class="guide-list">
+        <li>FastSpring — mature license management</li>
+        <li>Paddle — enterprise-grade MoR</li>
+        <li>Stripe + custom — for maximum control</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTNOTE -->
+<div class="footnote">
+  <p>PAYKIT · Fees and features sourced from official documentation and public comparisons · April 2026</p>
+  <p style="margin-top:6px;">Always verify current pricing directly with each platform before committing.</p>
+</div>
+
+<script>
+  function filterCards(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      if (cat === 'all' || card.dataset.cat === cat) {
+        card.classList.add('visible');
+      } else {
+        card.classList.remove('visible');
+      }
+    });
+
+    const grid = document.getElementById('cardsGrid');
+    const visible = grid.querySelectorAll('.card.visible');
+  }
+</script>
+
+</body>
+</html>
